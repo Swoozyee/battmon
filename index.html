@@ -623,22 +623,24 @@ async function loadReleases(){
 async function loadDownloadCount() {
   const el = $("download-count");
   if (!el) return;
-  
+
   try {
     const apiUrl = "https://api.github.com/repos/swoozyee/battmon/releases";
     const res = await fetch(apiUrl);
-    
+
     if (!res.ok) throw new Error("API error");
-    
+
     const releases = await res.json();
-    
+
     const total = releases.reduce((sum, release) => {
       const releaseDownloads = release.assets.reduce((assetSum, asset) => assetSum + asset.download_count, 0);
       return sum + releaseDownloads;
     }, 0);
-    
+
+    console.log(`[BattMon] Всего скачиваний за всё время: ${total}`);
+
     if (total > 100) {
-      el.textContent = `· ${total.toLocaleString("ru-RU")} скачиваний`;
+      el.textContent = `\u00b7 ${total.toLocaleString("ru-RU")} скачиваний`;
       el.classList.add("loaded");
     } else {
       el.classList.remove("loaded");
