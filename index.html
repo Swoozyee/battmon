@@ -1,19 +1,19 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BattMon — заряд беспроводных устройств в трее Windows</title>
-<meta name="description" content="BattMon показывает заряд Bluetooth-мышей, клавиатур и наушников иконкой в трее Windows и предупреждает о низком заряде. Без опроса по таймеру, без интернета.">
-<meta property="og:title" content="BattMon — заряд беспроводных устройств в трее Windows">
-<meta property="og:description" content="Иконка заряда для каждой мыши, клавиатуры и наушников. Windows 10 и 11.">
+<title>BattMon — заряд устройств в Windows</title>
+<meta name="description" content="BattMon показывает уровень заряда мышей, клавиатур, наушников и другой периферии на панели задач, в оверлее или в трее Windows.">
+<meta property="og:title" content="BattMon — заряд устройств в Windows">
+<meta property="og:description" content="Заряд устройств на панели задач, в оверлее или в трее. Windows 10 и 11.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='9' width='24' height='14' rx='3' fill='none' stroke='%23888' stroke-width='2.5'/%3E%3Crect x='26' y='13' width='4' height='6' rx='1' fill='%23888'/%3E%3Crect x='5' y='12' width='14' height='8' rx='1' fill='%2358ba40'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#f3f3f3;--surface:#fff;--text:#1a1a1a;--muted:#5f5f5f;--line:#d9d9d9;--accent:#0f6cbd;--soft:#5798d1;--track:#e6e6e6;--glyph-bg:#f0f0f0;--ctl:#7a7a7a;--knob:#5f5f5f;--taskbar:#ededed;--taskbar-ink:#1f1f1f;--font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
 [data-theme=dark]{--bg:#202020;--surface:#272727;--text:#f2f2f2;--muted:#a8a8a8;--line:#3a3a3a;--accent:#4cc2ff;--soft:#439bc9;--track:#3c3c3c;--glyph-bg:#343434;--ctl:#9a9a9a;--knob:#c8c8c8;--taskbar:#1c1c1c;--taskbar-ink:#f2f2f2}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:5.5rem}
 
 html, body {
   overflow-x: clip;
@@ -38,13 +38,12 @@ header .wrap{display:flex;align-items:center;gap:1.5rem;height:3.5rem}
 
 nav{
   display:flex;
+  align-items:center;
   gap:.5rem;
   font-size:.9rem;
-  flex-shrink:0;
-  overflow-x:auto;
-  scrollbar-width:none;
-  -webkit-overflow-scrolling:touch;
-  max-width: 60%;
+  flex-shrink:1;
+  min-width:0;
+  padding:4px 0;
 }
 nav::-webkit-scrollbar{display:none}
 nav a{
@@ -80,6 +79,8 @@ nav a:active{background-color:var(--line);transform:translateY(1px)}
 
 .hero{display:grid;grid-template-columns:1fr 23.5rem;gap:3.5rem;align-items:center;padding:4.5rem 0 5rem}
 h1{font-size:clamp(1.75rem,4vw,2.4rem);line-height:1.2;font-weight:600;letter-spacing:-.01em;margin-bottom:1.2rem}
+.hero-ver{font-size:.85rem;color:var(--muted);margin-bottom:.7rem}
+.hero-ver span{color:var(--text);font-weight:600}
 .lead{color:var(--muted);font-size:1.1rem;max-width:34rem;margin-bottom:1.8rem}
 
 .btn{
@@ -166,6 +167,10 @@ h1{font-size:clamp(1.75rem,4vw,2.4rem);line-height:1.2;font-weight:600;letter-sp
 .tb{display:flex;align-items:center;justify-content:center;gap:1.1rem;height:3.4rem;border-radius:6px;background:var(--taskbar);color:var(--taskbar-ink);border:1px solid var(--line)}
 .tb.dark{--taskbar:#1c1c1c;--taskbar-ink:#f2f2f2}
 .tb.light{--taskbar:#ededed;--taskbar-ink:#1f1f1f}
+.widget-item{display:inline-flex;align-items:center;gap:5px;font:300 13px/1 var(--font);white-space:nowrap}
+.widget-item svg{display:block}
+.widget-item .low{color:#ff5a5a}
+.tb.light .widget-item .low{color:#c42b1c}
 
 section{padding:4rem 0;border-top:1px solid var(--line)}
 h2.t{font-size:1.7rem;font-weight:600;letter-spacing:-.01em;margin-bottom:.8rem}
@@ -181,9 +186,27 @@ dl.feat dd{color:var(--muted)}
 .facts li::before{content:"";position:absolute;left:0;top:.7em;width:.5rem;height:2px;background:var(--accent)}
 .facts b{color:var(--text);font-weight:600}
 details{max-width:44rem;border-bottom:1px solid var(--line);padding:.9rem 0}
-details summary{cursor:pointer;font-weight:600; transition: color .15s ease;}
+details summary{cursor:pointer;font-weight:600;transition:color .15s ease;list-style:none;display:flex;align-items:center;gap:.5rem}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"";width:.45rem;height:.45rem;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s ease;flex:none;margin-top:-2px}
+details[open] summary::before{transform:rotate(45deg);margin-top:-4px}
 details summary:hover{color:var(--accent)}
 details p{color:var(--muted);margin-top:.5rem}
+#features .t,#updates .t{margin-bottom:.4rem}
+#features .sub,#updates .sub{margin-bottom:1.2rem}
+.upd{max-width:50rem;display:grid;gap:0}
+details.upd-group{max-width:none;border-bottom:1px solid var(--line);padding:.9rem 0}
+details.upd-group summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;gap:.5rem}
+details.upd-group summary::-webkit-details-marker{display:none}
+details.upd-group summary::before{content:"";width:.45rem;height:.45rem;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s ease;flex:none;margin-top:-2px}
+details.upd-group[open] summary::before{transform:rotate(45deg);margin-top:-4px}
+.upd-ver{font-size:1rem;color:var(--text)}
+.upd-body{padding-top:.6rem}
+.upd-body p{color:var(--muted);margin:.35rem 0}
+.upd-body ul{margin:.35rem 0;padding-left:1.2rem;color:var(--muted);display:grid;gap:.3rem}
+.upd-body li::marker{color:var(--accent)}
+.upd-body .upd-h{margin:.9rem 0 .35rem;font-size:1rem;font-weight:600;color:var(--text)}
+.upd-body h3.upd-h{font-size:1.05rem}
 .pay{display:flex;gap:2.5rem;flex-wrap:wrap;align-items:flex-start}
 .pay>div{max-width:24rem; width: 100%;}
 .pay h3{font-size:1.05rem;font-weight:600;margin-bottom:.4rem}
@@ -284,29 +307,30 @@ footer{border-top:1px solid var(--line);padding:2rem 0;font-size:.85rem;color:va
 
 <header><div class="wrap">
 <a class="brand" href="#top"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="9" width="24" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".55"/><rect x="26" y="13" width="4" height="6" rx="1" fill="currentColor" opacity=".55"/><rect x="5" y="12" width="14" height="8" rx="1" fill="#58ba40"/></svg>BattMon</a>
-<nav><a href="#features">Возможности</a><a href="#icons">Иконки</a><a href="#faq">Вопросы</a><a href="#support">Поддержать</a></nav>
+<nav><a href="#features">Возможности</a><a href="#icons">Как это выглядит</a><a href="#how">Как это работает</a><a href="#updates">Обновления</a><a href="#faq">Вопросы</a><a href="#support">Поддержать</a></nav>
 <button class="theme" id="theme" type="button">Тема</button>
 </div></header>
 
 <main id="top">
 <div class="wrap hero">
 <div>
-<h1>Заряд Bluetooth-мыши, клавиатуры и наушников&nbsp;— в&nbsp;системном трее Windows</h1>
-<p class="lead">BattMon отображает заряд подключённых Bluetooth-устройств в системном трее рядом с часами и заранее предупреждает, когда их пора зарядить. Приложение реагирует на системные события Windows и не опрашивает устройства по таймеру.</p>
+<p class="hero-ver" id="hero-ver">Актуальная версия: <span id="hero-ver-val">загрузка…</span></p>
+<h1>Заряд мышей, клавиатур, наушников и других устройств — прямо в&nbsp;Windows</h1>
+<p class="lead">BattMon показывает уровень заряда периферии на панели задач, в оверлее или в трее. Работает с Bluetooth и 2.4 ГГц устройствами (через донгл или по проводу), хранит историю заряда, позволяет переименовывать устройства, использовать горячие клавиши и предупреждает о низком уровне заряда.</p>
 <div class="actions">
   <a class="btn" data-link="download" href="#">
     Скачать для Windows
     <span class="download-count" id="download-count"></span>
   </a>
 </div>
-<p class="note">Windows 10 и 11. Установка без прав администратора.</p>
+<p class="note">Windows 10 и 11 · Установка без прав администратора</p>
 </div>
 <div>
 <div class="win" aria-label="Пример окна программы">
 <div class="win-title">BattMon</div>
 <h2>Устройства</h2>
-<div class="row"><span class="dot" id="d-dot"></span><div class="row-main"><div class="row-head"><span class="row-name" id="d-name">Мышь</span><span class="row-pct" id="d-pct">53%</span></div><div class="row-sub">подключено · изменено 12 мин назад</div><div class="bar"><i id="d-bar"></i></div></div><span class="sw on"></span></div>
-<div class="row"><span class="dot" id="k-dot"></span><div class="row-main"><div class="row-head"><span class="row-name">Клавиатура</span><span class="row-pct">100%</span></div><div class="row-sub">подключено · не менялось с запуска</div><div class="bar"><i id="k-bar" style="width:100%"></i></div></div><span class="sw"></span></div>
+<div class="row"><span class="dot" id="d-dot"></span><div class="row-main"><div class="row-head"><span class="row-name" id="d-name">Мышь</span><span class="row-pct" id="d-pct">53%</span></div><div class="row-sub">2.4 ГГц · подключено</div><div class="bar"><i id="d-bar"></i></div></div><span class="sw on"></span></div>
+<div class="row"><span class="dot" id="k-dot"></span><div class="row-main"><div class="row-head"><span class="row-name">Клавиатура</span><span class="row-pct">100%</span></div><div class="row-sub">Bluetooth · подключено</div><div class="bar"><i id="k-bar" style="width:100%"></i></div></div><span class="sw"></span></div>
 </div>
 <div class="demo">
 <div class="picker" id="picker" role="group" aria-label="Тип устройства"></div>
@@ -318,19 +342,22 @@ footer{border-top:1px solid var(--line);padding:2rem 0;font-size:.85rem;color:va
 
 <section id="features" class="reveal"><div class="wrap">
 <h2 class="t">Возможности BattMon</h2>
-<p class="sub">Выберите устройства для отслеживания один раз — BattMon будет работать в фоне и напомнит о низком заряде.</p>
+<p class="sub">Основные функции для повседневного контроля заряда вашей периферии.</p>
 <dl class="feat">
-<dt>Bluetooth и Bluetooth LE</dt><dd>Следите за зарядом мышей, клавиатур, наушников и геймпадов — если уровень заряда доступен в Windows.</dd>
-<dt>Иконка для каждого устройства</dt><dd>Настройте отдельную иконку для каждого устройства и выберите удобный вид: процент заряда или значок с батареей.</dd>
-<dt>Предупреждения о низком заряде</dt><dd>BattMon напомнит о зарядке, когда уровень заряда опустится ниже заданного значения. Порог можно настроить для всех устройств сразу или для каждого отдельно.</dd>
-<dt>Время последнего изменения</dt><dd>Проверяйте актуальность данных: в списке видно время последнего изменения заряда, а при наведении на иконку — точное время.</dd>
-<dt>Светлая и тёмная тема</dt><dd>Приложение выглядит органично в светлой и тёмной теме Windows, а иконки в трее остаются заметными на панели задач.</dd>
-<dt>Автозапуск</dt><dd>Включите автозапуск, чтобы BattMon всегда следил за зарядом в фоне. Закрыть окно можно безопасно: приложение продолжит работать.</dd>
+<dt>Автозапуск</dt><dd>Запуск вместе с Windows, чтобы BattMon всегда был под рукой.</dd>
+<dt>Режимы отображения</dt><dd>Заряд на панели задач, в оверлее или через трей. Положение, прозрачность и поведение оверлея настраиваются.</dd>
+<dt>Подключения и устройства</dt><dd>Bluetooth и 2.4 ГГц устройства (через донгл или по проводу), если они сообщают уровень заряда. Объединённые подключения показываются как одно устройство.</dd>
+<dt>График истории заряда</dt><dd>История по устройству за 24 часа, 7, 14, 30 или 90 дней. Данные хранятся локально.</dd>
+<dt>Переименование и тип/иконка</dt><dd>Свое название и выбор типа устройства вручную. Для объединённой группы настройки общие.</dd>
+<dt>Горячие клавиши</dt><dd>Можно назначить горячие клавиши для двух действий: переместить оверлей или показать у курсора список подключённых устройств и их заряд.</dd>
+<dt>Уведомления о низком заряде</dt><dd>Общий порог или отдельный для каждого устройства.</dd>
+<dt>Опрос устройств 2.4 ГГц</dt><dd>Интервал опроса донглов можно выбрать. Даже при выключенном опросе заряд обновляется при запуске, ручном обновлении и при подключении/отключении донгла. Bluetooth обновляется по событиям Windows.</dd>
+<dt>Прямое чтение BLE</dt><dd>Для некоторых Bluetooth Low Energy устройств Windows не отдаёт заряд. BattMon может дополнительно запросить заряд напрямую у устройства. Это помогает, когда заряд не отображается, но влияние на батарею самого устройства не измерено, поэтому опция выключена по умолчанию и включается по желанию.</dd>
 </dl>
 </div></section>
 
 <section id="icons" class="reveal"><div class="wrap">
-<h2 class="t">Заряд с первого взгляда</h2>
+<h2 class="t">Как это выглядит</h2>
 <p class="sub">Иконка состоит из двух частей: слева показан тип устройства, справа — индикатор батареи. Цвет батареи меняется от красного к зелёному в зависимости от уровня заряда. Контур иконки подстраивается под светлую или тёмную панель задач.</p>
 <div class="icons" id="gallery"></div>
 </div></section>
@@ -338,24 +365,80 @@ footer{border-top:1px solid var(--line);padding:2rem 0;font-size:.85rem;color:va
 <section id="how" class="reveal"><div class="wrap">
 <h2 class="t">Как это работает</h2>
 <ul class="facts">
-<li><b>Заряд берётся из Windows.</b> Приложение обновляет данные о заряде, когда Windows сообщает об изменениях.</li>
-<li><b>Прямое чтение BLE включается отдельно.</b> Для некоторых устройств доступно дополнительное прямое чтение заряда по Bluetooth Low Energy.</li>
-<li><b>Без интернета.</b> BattMon работает без интернета и хранит настройки только на компьютере.</li>
-<li><b>Поддержка устройств с отдельным USB-приёмником 2,4 ГГц появится позже.</b></li>
+<li><b>Заряд берётся из Windows и устройств.</b> BattMon получает данные о заряде из Windows, а для поддерживаемых 2.4 ГГц устройств может опрашивать донгл напрямую.</li>
+<li><b>Прямое чтение BLE включается отдельно.</b> Для некоторых Bluetooth Low Energy устройств можно дополнительно запросить заряд напрямую, если Windows его не отдаёт.</li>
+<li><b>Без интернета.</b> BattMon работает локально и хранит настройки и историю заряда только на компьютере.</li>
 </ul>
+</div></section>
+
+<section id="updates" class="reveal"><div class="wrap">
+<h2 class="t">Обновления</h2>
+<p class="sub">Что изменилось в BattMon — по данным <a href="https://github.com/Swoozyee/battmon/releases" target="_blank" rel="noopener">релизов на GitHub</a>.</p>
+<div class="upd" id="updates-body">
+  <details class="upd-group">
+    <summary class="upd-ver">v2.0.0 · 21.11.2026</summary>
+    <div class="upd-body">
+      <h3 class="upd-h">Отображение заряда: панель задач, оверлей или выключено</h3>
+      <ul>
+        <li>Добавлены режимы отображения заряда: <b>на панели задач</b>, <b>в оверлее</b> и <b>выключено</b>.</li>
+        <li>В режиме «Панель задач» заряд показывается прямо на панели задач; доступ к меню остаётся через значок/элементы управления приложения.</li>
+        <li>В режиме «Выключено» программа продолжает работать в фоне, а открыть список устройств можно горячей клавишей.</li>
+      </ul>
+      <h3 class="upd-h">Виджет на панели задач и оверлей</h3>
+      <ul>
+        <li>Новый виджет/оверлей для отображения заряда отмеченных устройств.</li>
+        <li><b>Оверлей</b> можно настроить под себя: расположение, ориентация, фон и прозрачность, поведение при клике, отображение поверх панели задач и другие параметры.</li>
+        <li><b>Кнопка обновления</b> на виджете панели задач: можно включить/выключить, выбрать сторону, подсветка при наведении; во время обновления кнопка анимируется и возвращается в исходное положение.</li>
+      </ul>
+      <h3 class="upd-h">Меню трея: быстрее и удобнее</h3>
+      <ul>
+        <li>В меню трея добавлен пункт <b>«Обновить заряд»</b> для мгновенного обновления данных.</li>
+        <li>В пункте открытия теперь отображается версия приложения: <b>«Открыть (версия 2.0.0)»</b>.</li>
+        <li>Новый фильтр <b>«Список: только подключенные устройства»</b>: по умолчанию включён, переключается без закрытия меню, выбор сохраняется.</li>
+      </ul>
+      <h3 class="upd-h">История заряда и график</h3>
+      <ul>
+        <li>История уровня заряда и <b>график заряда</b> для устройства: <b>ПКМ по устройству → «График заряда»</b>.</li>
+        <li>Периоды: <b>24 часа, 7, 14, 30 и 90 дней</b>. Направляющие 50% и 20%, заливка и линия, подсказка при наведении.</li>
+        <li>История хранится локально и автоматически очищается (до 90 дней).</li>
+      </ul>
+      <h3 class="upd-h">Устройства: переименование и выбор иконки</h3>
+      <ul>
+        <li><b>Переименовать…</b> — своё название устройства (пустое значение = сброс к исходному).</li>
+        <li><b>Тип устройства (иконка)</b> — выбрать тип вручную или оставить «Авто».</li>
+        <li>Для объединённых подключений одного устройства название и тип применяются к группе целиком.</li>
+      </ul>
+      <h3 class="upd-h">Горячие клавиши и обновление данных</h3>
+      <ul>
+        <li>Горячие клавиши для быстрых действий: переместить оверлей или показать у курсора подключённые устройства и их заряд.</li>
+        <li>При запуске и при ручном обновлении заряд опрашивается сразу, без лишнего ожидания.</li>
+        <li>Улучшена работа с источниками данных для радио/2.4 ГГц устройств для более быстрого и стабильного получения заряда.</li>
+      </ul>
+      <h3 class="upd-h">Установка и удаление</h3>
+      <ul>
+        <li>Версия приложения обновлена до <b>2.0.0</b>.</li>
+        <li>При подтверждении удаления настроек/данных при деинсталляции удаляется также сохранённая история заряда BattMon.</li>
+      </ul>
+    </div>
+  </details>
+</div>
 </div></section>
 
 <section id="faq" class="reveal"><div class="wrap">
 <h2 class="t">Вопросы</h2>
 <details><summary>Windows предупреждает о потенциальной угрозе при запуске установщика. Это нормально?</summary><p>Пока установщик не подписан цифровой подписью, Windows может показать предупреждение SmartScreen. Скачивайте установщик только с официальной страницы BattMon.</p></details>
 <details><summary>Нужны ли права администратора?</summary><p>Нет. По умолчанию BattMon устанавливается только для текущего пользователя и не требует прав администратора. При необходимости в установщике можно выбрать установку для всех пользователей компьютера.</p></details>
-<details><summary>Почему у колонки или телефона не отображается заряд?</summary><p>BattMon показывает уровень заряда, который устройство передаёт в Windows. Если Windows не получает эту информацию, приложение не сможет её отобразить.</p></details>
-<details><summary>Как удалить программу?</summary><p>В поиске Windows напишите «Установка и удаление программ», найдите BattMon в списке и выберите «Удалить». Во время удаления установщик предложит сохранить или удалить настройки приложения</p></details>
+<details><summary>Почему у колонки или телефона не отображается заряд?</summary><p>BattMon показывает уровень заряда, который устройство передаёт в Windows. Если Windows не получает эту информацию, приложение не сможет её отобразить. Для некоторых Bluetooth Low Energy устройств можно попробовать включить прямое чтение BLE в настройках.</p></details>
+<details><summary>Как удалить программу?</summary><p>В поиске Windows напишите «Установка и удаление программ», найдите BattMon в списке и выберите «Удалить». Во время удаления установщик предложит сохранить или удалить настройки приложения.</p></details>
+<details><summary>Работает ли BattMon с 2.4 ГГц устройствами по донглу и по проводу?</summary><p>Да, если устройство передаёт уровень заряда. BattMon поддерживает Bluetooth и многие 2.4 ГГц устройства — как через донгл, так и по проводу. Для 2.4 ГГц устройств интервал опроса можно настроить в приложении.</p></details>
+<details><summary>Что такое прямое чтение BLE и нужно ли его включать?</summary><p>Это дополнительный режим для некоторых Bluetooth Low Energy устройств, когда Windows не отдаёт заряд. BattMon может запросить заряд напрямую у устройства. Влияние на батарею самого устройства не измерено, поэтому опция выключена по умолчанию и включается только по желанию.</p></details>
+<details><summary>Где хранится история заряда?</summary><p>История заряда хранится локально на вашем компьютере. BattMon не отправляет её в интернет. Старые данные автоматически очищаются по сроку хранения.</p></details>
+<details><summary>Можно ли переименовать устройство или изменить его иконку?</summary><p>Да. Нажмите правой кнопкой мыши по устройству в списке: можно задать своё название и выбрать тип/иконку вручную. Для объединённых подключений одного устройства настройки применяются к группе целиком.</p></details>
 </div></section>
 
 <section id="support" class="reveal"><div class="wrap">
 <h2 class="t">Поддержать проект</h2>
-<p class="sub">BattMon распространяется бесплатно. Поддержка помогает развивать приложение и добавлять поддержку новых устройств. О предложениях и ошибках можно сообщить по почте.</p>
+<p class="sub">BattMon распространяется бесплатно. Поддержка помогает развивать приложение и добавлять поддержку новых устройств.</p>
 <div class="pay">
 <div><h3>Донат</h3><p>Поддержка поможет добавить новые устройства, улучшить отображение заряда и развивать BattMon дальше.</p><a class="btn" data-link="cloudtips" href="#" target="_blank" rel="noopener">Поддержать через CloudTips</a></div>
 <div><h3>Пожелания и ошибки</h3><p>Расскажите, что не работает или чего не хватает. Для проверки совместимости пригодятся модель устройства, способ подключения и информация о заряде в Windows.</p>
@@ -367,6 +450,7 @@ footer{border-top:1px solid var(--line);padding:2rem 0;font-size:.85rem;color:va
 <path d="M3.5 10.5V4a1 1 0 0 1 1-1h6.5"/>
 </svg>
 </button>
+</div>
 </div>
 </div></section>
 </main>
@@ -394,10 +478,9 @@ function color(p, dark) {
   const s = STOPS[dark ? "dark" : "light"], mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   return `rgb(${p <= 30 ? mix(s[0], s[1], p / 30) : mix(s[1], s[2], (p - 30) / 70)})`;
 }
-function tray(k, s, p, dark) {
-  const g = G[k], rows = Math.max(1, Math.min(11, Math.floor((p * 11 + 50) / 100)));
-  return svg(s, g.c + (g.l||"") + '<rect x="10.5" y="2.5" width="5" height="12" rx="1"/><rect x="12" y="1" width="2" height="1" fill="currentColor" stroke="none"/>'
-    + `<rect x="11" y="${14 - rows}" width="4" height="${rows}" fill="${color(p, dark)}" stroke="none"/>`);
+function widgetItem(k, p) {
+  const low = p <= 15;
+  return `<span class="widget-item">${full(k, 16)}<span${low ? ' class="low"' : ""}>${p}%</span></span>`;
 }
 let kind = "mouse";
 function draw() {
@@ -406,11 +489,11 @@ function draw() {
   $("d-bar").style.width = p + "%"; $("d-bar").style.background = color(p, d);
   $("k-bar").style.background = color(100, d);
   $("d-dot").innerHTML = full(kind, 16); $("k-dot").innerHTML = full("keyboard", 16);
-  $("tb-l").innerHTML = tray(kind, 32, p, false) + tray(kind, 16, p, false);
-  $("tb-d").innerHTML = tray(kind, 32, p, true) + tray(kind, 16, p, true);
+  $("tb-l").innerHTML = widgetItem(kind, p);
+  $("tb-d").innerHTML = widgetItem(kind, p);
   const demo = [53, 100, 14, 71, 30, 90];
   $("gallery").innerHTML = Object.keys(G).map((k, i) =>
-    `<figure><div class="tb ${d ? "dark" : "light"}">${tray(k, 24, demo[i], d)}</div>${G[k].n}, ${demo[i]}%</figure>`).join("");
+    `<figure><div class="tb ${d ? "dark" : "light"}">${widgetItem(k, demo[i])}</div>${G[k].n}, ${demo[i]}%</figure>`).join("");
 }
 $("picker").innerHTML = Object.keys(G).map(k =>
   `<button type="button" data-kind="${k}" aria-pressed="${k === kind}" aria-label="${G[k].n}" title="${G[k].n}">${full(k, 18)}</button>`).join("");
@@ -474,7 +557,6 @@ $("copy-btn").addEventListener("click", async () => {
   }
 });
 
-
 const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
@@ -488,6 +570,55 @@ const revealObserver = new IntersectionObserver((entries) => {
 });
 
 document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function mdInline(s){
+  return esc(s)
+    .replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")
+    .replace(/\*(.+?)\*/g,"<em>$1</em>")
+    .replace(/`(.+?)`/g,"<code>$1</code>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+function mdBody(src){
+  const lines = src.replace(/\r\n/g,"\n").split("\n");
+  let html = "", inList = false;
+  const closeList = ()=>{ if(inList){ html += "</ul>"; inList = false; } };
+  for(let i=0;i<lines.length;i++){
+    const line = lines[i];
+    if(/^\s*$/.test(line)){ closeList(); continue; }
+    const h = line.match(/^(#{1,3})\s+(.*)$/);
+    if(h){ closeList(); const tag = h[1].length === 1 ? "h3" : "h4"; html += `<${tag} class="upd-h">${mdInline(h[2])}</${tag}>`; continue; }
+    const li = line.match(/^\s*[-*]\s+(.*)$/);
+    if(li){ if(!inList){ html += "<ul>"; inList = true; } html += `<li>${mdInline(li[1])}</li>`; continue; }
+    closeList();
+    html += `<p>${mdInline(line)}</p>`;
+  }
+  closeList();
+  return html;
+}
+async function loadReleases(){
+  const box = $("updates-body");
+  if(!box) return;
+  try{
+    const res = await fetch("https://api.github.com/repos/Swoozyee/battmon/releases?per_page=5");
+    if(!res.ok) throw new Error("API error");
+    const releases = await res.json();
+    const latest = releases.find(r => !r.draft && !r.prerelease) || releases[0];
+    if(latest){ const rv = latest.tag_name || latest.name || ""; const hv = $("hero-ver-val"); if(hv) hv.textContent = /^v/i.test(rv) ? rv : "v" + rv; }
+    const items = releases.filter(r => !r.draft && (r.body || "").trim().length > 20);
+    if(!items.length) return;
+    box.innerHTML = items.map(r => {
+      const date = r.published_at ? new Date(r.published_at).toLocaleDateString("ru-RU") : "";
+      const rawVer = r.tag_name || r.name || "";
+      const ver = esc(/^v/i.test(rawVer) ? rawVer : "v" + rawVer);
+      const body = mdBody((r.body || "").trim());
+      return `<details class="upd-group"><summary class="upd-ver">${ver}${date ? " · " + date : ""}</summary><div class="upd-body">${body}</div></details>`;
+    }).join("");
+  }catch(err){
+    console.warn("[BattMon] Не удалось загрузить релизы:", err);
+    const hv = $("hero-ver-val"); if(hv) hv.textContent = "v2.0.0";
+  }
+}
 
 async function loadDownloadCount() {
   const el = $("download-count");
@@ -506,8 +637,6 @@ async function loadDownloadCount() {
       return sum + releaseDownloads;
     }, 0);
     
-    console.log(`[BattMon] Всего скачиваний за всё время: ${total}`);
-    
     if (total > 100) {
       el.textContent = `· ${total.toLocaleString("ru-RU")} скачиваний`;
       el.classList.add("loaded");
@@ -519,6 +648,7 @@ async function loadDownloadCount() {
   }
 }
 
+loadReleases();
 loadDownloadCount();
 </script>
 </body>
