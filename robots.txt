@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# Укажите реальный адрес сайта после публикации:
-Sitemap: https://example.com/sitemap.xml
+Sitemap: https://swoozyee.github.io/battmon/sitemap.xml
